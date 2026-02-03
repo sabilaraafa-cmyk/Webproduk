@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produk Digital</title>
+<style>
+body{
+ margin:0;
+ font-family:Segoe UI,sans-serif;
+ background:linear-gradient(160deg,#064e3b,#16a34a);
+ color:#ecfdf5;
+}
+.container{max-width:900px;margin:auto;padding:20px}
+.box{
+ background:rgba(0,0,0,.35);
+ border-radius:18px;
+ padding:18px;
+ margin-bottom:16px;
+}
+h1,h2{text-align:center}
+h2{color:#bbf7d0}
+
+/* GRID PRODUK KOTAK */
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+ gap:15px;
+ justify-items:center;
+}
+.card{
+ background:rgba(255,255,255,.1);
+ border-radius:16px;
+ padding:20px;
+ width:150px;
+ height:150px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:center;
+ cursor:pointer;
+ text-align:center;
+ transition:0.3s;
+}
+.card:hover{
+ background:rgba(255,255,255,.2);
+ transform:translateY(-4px);
+}
+.card b{font-size:14px}
+.price{
+ color:#86efac;
+ font-weight:bold;
+ margin-top:8px;
+ font-size:14px;
+}
+.admin-btns{
+ position:absolute;
+ top:6px;
+ right:6px;
+ display:flex;
+ gap:4px;
+}
+button{
+ border:none;
+ border-radius:6px;
+ padding:4px 6px;
+ font-size:11px;
+ cursor:pointer
+}
+.edit{background:#38bdf8}
+.del{background:#ef4444;color:#fff}
+.add{background:#22c55e;color:#064e3b;width:100%;margin-top:8px}
+input{
+ width:100%;
+ padding:8px;
+ border-radius:10px;
+ border:none;
+ margin-top:8px;
+}
+.highlight{
+ border:1px dashed #22c55e;
+ border-radius:12px;
+ padding:12px;
+ background:rgba(34,197,94,.15);
+}
+a{color:#86efac;text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- WELCOME -->
+<div class="box">
+<h1>👋 Selamat Datang</h1>
+<p style="text-align:center">
+Silahkan pilih produk kami di bawah
+</p>
+</div>
+
+<!-- PRODUK GRID -->
+<div class="box">
+<h2>📦 Produk</h2>
+<div class="grid" id="productGrid"></div>
+</div>
+
+<!-- ORDER DETAIL -->
+<div class="box highlight" id="orderBox" style="display:none">
+<b>🧾 DETAIL PEMBELIAN</b><br><br>
+Produk : <span id="oName"></span><br>
+Harga : <span id="oPrice"></span><br>
+Pembayaran : <b>Menunggu</b><br><br>
+Silahkan kirim bukti transfer ke admin 👇<br>
+<a href="https://wa.me/6289660805855" target="_blank">WhatsApp Admin</a>
+</div>
+
+<!-- PAYMENT -->
+<div class="box">
+<h2>💳 PAYMENT</h2>
+<b>SeaBank</b><br>
+9010 9207 4155<br>a.n. Sri Gina Pohaci<br><br>
+<b>ShopeePay / DANA</b><br>
+0882 0003 47740<br>a.n. Sri Gina Pohaci
+</div>
+
+<!-- LOGIN ADMIN -->
+<div class="box" id="loginBox">
+<h2>🔐 Login Admin</h2>
+<input type="password" id="adminPin" placeholder="PIN Admin">
+<button class="add" onclick="login()">Masuk</button>
+</div>
+
+<!-- PANEL ADMIN -->
+<div class="box" id="adminPanel" style="display:none">
+<h2>⚙️ Panel Admin</h2>
+<input id="pName" placeholder="Nama produk">
+<input id="pPrice" placeholder="Harga">
+<button class="add" onclick="add()">Tambah Produk</button>
+<button class="del" style="width:100%;margin-top:6px" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+const PIN="1234";
+
+// ===== DAFTAR PRODUK LENGKAP =====
+let products=JSON.parse(localStorage.getItem("products"))||[
+{name:"HBO ULTIMADE PRIVATE",price:45000},
+{name:"HBO ULTIMADE SHARING",price:14000},
+{name:"VPN EXPRESS 1 BULAN",price:8500},
+{name:"VPN SURFHARK 2 BULAN",price:15000},
+{name:"PROTON 14 HARI",price:3500},
+{name:"CAPCUT PRO 7 HARI",price:7000},
+{name:"CAPCUT PRO 14 HARI",price:12500},
+{name:"CAPCUT PRO 21 HARI",price:20000},
+{name:"CAPCUT PRO 28 HARI",price:25000},
+{name:"CAPCUT PRO 35 HARI",price:30000},
+{name:"YOUTUBE PREMIUM",price:7000},
+{name:"YOUTUBE JASPAY",price:3000},
+{name:"WINK",price:5500},
+{name:"AI CHATGPT BUSINESS",price:18000},
+{name:"CANVA PRO",price:5000},
+{name:"VIDIO PRIVATE MOBILE",price:26000},
+{name:"VIDIO PLATINUM TV",price:12000},
+{name:"WETV PREMIUM",price:13000},
+{name:"SHORTMAX",price:9500},
+{name:"ALIGHT MOTION",price:900},
+{name:"PRIME VIDEO",price:11000},
+{name:"VISION+ PREMIUM",price:9000},
+{name:"VISION BEIN SPORT",price:11500},
+{name:"MUBI PREMIUM",price:10000},
+{name:"YOUKU SHARING 1 BULAN",price:10000},
+{name:"BSTATION SHARING 1 BULAN",price:10000},
+{name:"VIU PREMIUM PRIVATE 4 BULAN",price:9000},
+{name:"MUBI PREMIUM PRIVATE 2 TAHUN",price:105000},
+{name:"IQIYI SHARING 3 BULAN",price:15000},
+{name:"IQIYI SHARING 1 BULAN",price:8000},
+{name:"GAGAOOLALA SHARING 1 BULAN",price:8000},
+{name:"DRAMABOSS SHARING 1 TAHUN",price:15000},
+{name:"MUBI PREMIUM PRIVATE 1 BULAN",price:10000},
+{name:"DEEZER FAMHEAD 1 BULAN",price:8000},
+{name:"DROPBOX ADVANCED PRIVATE 1 BULAN",price:8000},
+{name:"IFAKE PREMIUM SHARING LIFETIME",price:13000},
+{name:"FIZZO NOVEL SHARING 1 BULAN",price:8000},
+{name:"GET CONTACT PREMIUM 1 BULAN",price:10000},
+{name:"ADOBE CREATIVE CLOUD PRO PRIVATE 4 BULAN",price:9000},
+{name:"CAMSCANNER PREMIUM PRIVATE 1 BULAN",price:8000},
+{name:"INSHOT SHARING LIFETIME",price:15000},
+{name:"PICSART PRO PRIVATE 1 BULAN",price:8000},
+{name:"OLDROLL SHARING LIFETIME",price:15000},
+{name:"PHOTOSHOP WEB PRIVATE 12 BULAN",price:8000},
+{name:"Gemini 1 Bulan",price:8000},
+{name:"Gemini 1 Tahun",price:35000}
+];
+
+let admin=localStorage.getItem("admin")==="1";
+
+// ===== FUNCTION =====
+function save(){
+ localStorage.setItem("products",JSON.stringify(products));
+}
+
+function render(){
+ productGrid.innerHTML="";
+ products.forEach((p,i)=>{
+  productGrid.innerHTML+=`
+  <div class="card" onclick="select(${i})">
+   <b>${p.name}</b>
+   <span class="price">Rp ${p.price.toLocaleString()}</span>
+   ${admin?`
+   <div class="admin-btns">
+    <button class="edit" onclick="edit(${i});event.stopPropagation()">✏️</button>
+    <button class="del" onclick="del(${i});event.stopPropagation()">🗑</button>
+   </div>`:""}
+  </div>`;
+ });
+}
+
+function select(i){
+ oName.innerText=products[i].name;
+ oPrice.innerText="Rp "+products[i].price.toLocaleString();
+ orderBox.style.display="block";
+}
+
+// ===== ADMIN FUNCTIONS =====
+function add(){
+ if(!pName.value||!pPrice.value)return alert("Lengkapi data");
+ products.push({name:pName.value,price:parseInt(pPrice.value)});
+ save();render();
+ pName.value="";pPrice.value="";
+}
+
+function edit(i){
+ let n=prompt("Nama",products[i].name);
+ let p=prompt("Harga",products[i].price);
+ if(n&&p){
+  products[i]={name:n,price:parseInt(p)};
+  save();render();
+ }
+}
+
+function del(i){
+ if(confirm("Hapus produk?")){
+  products.splice(i,1);
+  save();render();
+ }
+}
+
+function login(){
+ if(adminPin.value===PIN){
+  admin=true;
+  localStorage.setItem("admin","1");
+  adminPanel.style.display="block";
+  loginBox.style.display="none";
+  render();
+ }else alert("PIN salah");
+}
+
+function logout(){
+ admin=false;
+ localStorage.removeItem("admin");
+ adminPanel.style.display="none";
+ loginBox.style.display="block";
+ render();
+}
+
+if(admin){
+ adminPanel.style.display="block";
+ loginBox.style.display="none";
+}
+render();
+</script>
+
+</body>
+</html>
